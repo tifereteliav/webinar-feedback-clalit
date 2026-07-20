@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משוב לוובינר AI לאחים ואחיות</title>
+    <!-- Tailwind CSS for high-fidelity utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Assistant for clean, modern Hebrew typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for sleek medical icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
+            min-height: 100vh;
+        }
+        /* Glassmorphism panel styling */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        /* Smooth glowing effects */
+        .glow-teal {
+            box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.25), 0 8px 10px -6px rgba(13, 148, 136, 0.2);
+        }
+        .glow-emerald {
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.25), 0 8px 10px -6px rgba(16, 185, 129, 0.2);
+        }
+        /* Grid pattern backdrops */
+        .clinical-grid {
+            background-size: 20px 20px;
+            background-image: linear-gradient(to right, rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(14, 165, 233, 0.04) 1px, transparent 1px);
+        }
+        /* Scale rating button animations */
+        .rating-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rating-btn:hover {
+            transform: translateY(-4px);
+        }
+        /* Custom progress bar animation */
+        .progress-bar-glow {
+            box-shadow: 0 0 12px rgba(13, 148, 136, 0.5);
+        }
+    </style>
+</head>
+<body class="clinical-grid text-slate-800 flex flex-col min-h-screen">
+
+    <!-- Top Modern Medical Dashboard Header -->
+    <header class="w-full bg-white/80 border-b border-sky-100 backdrop-blur-md sticky top-0 z-50 py-3.5 px-4 md:px-8 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            
+            <!-- Logo & Brand Header -->
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-teal-50 border border-teal-100 rounded-xl">
+                    <i class="fa-solid fa-heart-pulse text-teal-600 text-2xl animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
+                        <span>VITAL-FEEDBACK</span>
+                        <span class="text-xs bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded-full">LIVE MONITOR</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">מערכת משוב חכמה לאנשי צוות רפואי • וובינר AI בסיעוד</p>
+                </div>
+            </div>
+
+            <!-- Sleek ECG Heartbeat Live Monitor (Teal Theme) -->
+            <div class="flex-1 max-w-md w-full relative bg-slate-50 border border-slate-200/60 rounded-xl h-14 overflow-hidden px-2 py-1 shadow-inner">
+                <canvas id="ecgCanvas" class="w-full h-full block"></canvas>
+                <div class="absolute top-1 right-2 text-[9px] text-teal-600 font-semibold tracking-wider flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-ping"></span>
+                    <span>פס דופק פעיל</span>
+                </div>
+            </div>
+
+            <!-- Clinical Metrics Panel -->
+            <div class="flex items-center gap-4">
+                <!-- Heart Rate (BPM) Widget -->
+                <div class="text-center bg-teal-50/50 border border-teal-100/60 px-4 py-1 rounded-xl w-24">
+                    <div class="text-[9px] text-slate-500 font-bold uppercase">דופק (BPM)</div>
+                    <div id="bpmValue" class="text-xl font-extrabold text-teal-600">65</div>
+                </div>
+                <!-- Oxygen (SpO2) / Progress Widget -->
+                <div class="text-center bg-emerald-50/50 border border-emerald-100/60 px-4 py-1 rounded-xl w-24">
+                    <div class="text-[9px] text-slate-500 font-bold uppercase">התקדמות SPO₂</div>
+                    <div id="spo2Value" class="text-xl font-extrabold text-emerald-600">90%</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-8 flex flex-col justify-center">
+        
+        <!-- Welcome Screen -->
+        <section id="welcomeScreen" class="glass-panel rounded-3xl p-6 md:p-10 shadow-xl relative overflow-hidden transition-all duration-500">
+            <!-- Modern Accent Line -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-teal-500 via-sky-400 to-emerald-400"></div>
+            
+            <div class="text-center space-y-6">
+                <div class="inline-block p-4 bg-teal-50 rounded-full border border-teal-100/80">
+                    <i class="fa-solid fa-user-nurse text-5xl text-teal-600"></i>
+                </div>
+                
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
+                    משוב לוובינר <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-600">AI לאחיות ואחים</span>
+                    <span class="block text-lg md:text-xl text-slate-500 font-semibold mt-1">מהבסיס ועד ליישום בשטח</span>
+                </h2>
+                
+                <div class="bg-slate-50 border border-slate-200/60 rounded-2xl p-5 text-right text-slate-700 max-w-2xl mx-auto space-y-3 shadow-inner">
+                    <h3 class="font-bold text-teal-700 border-b border-teal-100 pb-2 flex items-center gap-2 text-lg">
+                        <i class="fa-solid fa-circle-info"></i> הנחיה למשיבים:
+                    </h3>
+                    <p class="leading-relaxed text-sm md:text-base">
+                        קולגות יקרים, אנו מעריכים מאוד את השתתפותכם בוובינר. אנא דרגו את מידת הסכמתכם עם ההיגדים הבאים בסולם של 1 עד 5:
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-bold text-center pt-2">
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 text-slate-600">1 - כלל לא</div>
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 text-slate-600">2 - במידה מועטה</div>
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 text-slate-600">3 - במידה בינונית</div>
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 text-slate-600">4 - במידה רבה</div>
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 text-slate-600">5 - במידה רבה מאוד</div>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="startWizard()" class="glow-teal px-10 py-4 bg-gradient-to-r from-teal-600 to-emerald-500 hover:from-teal-500 hover:to-emerald-400 text-white text-lg font-bold rounded-2xl transition duration-300 transform hover:-translate-y-0.5 inline-flex items-center gap-3">
+                        <span>התחל במילוי המשוב</span>
+                        <i class="fa-solid fa-chevron-left text-white"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Wizard Card -->
+        <section id="quizWizard" class="hidden glass-panel rounded-3xl p-6 md:p-8 shadow-xl relative overflow-hidden transition-all duration-500">
+            <!-- ECG line progress bar style -->
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-100">
+                <div id="visualProgressBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 progress-bar-glow transition-all duration-300 w-0"></div>
+            </div>
+
+            <!-- Question Progress Header -->
+            <div class="flex justify-between items-center mb-6 pt-2">
+                <span id="questionStepIndicator" class="bg-teal-50 border border-teal-100 text-teal-700 text-xs font-bold px-3 py-1.5 rounded-full">
+                    שאלה 1 מתוך 7
+                </span>
+                <span class="text-xs text-slate-400 font-medium flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    מזהה מענה בזמן אמת
+                </span>
+            </div>
+
+            <!-- Dynamic Question Core -->
+            <div id="questionContainer" class="min-h-[250px] flex flex-col justify-between">
+                
+                <!-- Title Block -->
+                <div class="space-y-3">
+                    <h3 id="currentQuestionTitle" class="text-xl md:text-2xl font-extrabold text-slate-900 leading-snug">
+                        טוען שאלה...
+                    </h3>
+                    <p id="currentQuestionHint" class="text-xs md:text-sm text-slate-500 font-medium">
+                        אנא בחרו את הדירוג המתאים ביותר
+                    </p>
+                </div>
+
+                <!-- Custom Input Selection Interface -->
+                <div id="inputInterfaceArea" class="my-8 flex justify-center items-center">
+                    <!-- Javascript populates items here dynamically -->
+                </div>
+
+                <!-- Bottom Navigation Buttons -->
+                <div class="flex justify-between items-center border-t border-slate-100 pt-5 mt-4">
+                    <button id="prevBtn" onclick="prevQuestion()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-xl transition flex items-center gap-2 text-sm md:text-base disabled:opacity-30 disabled:pointer-events-none">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>קודם</span>
+                    </button>
+                    
+                    <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl transition flex items-center gap-2 glow-teal text-sm md:text-base disabled:opacity-50 disabled:pointer-events-none">
+                        <span id="nextBtnText">המשך</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Submission Completed Screen -->
+        <section id="successScreen" class="hidden glass-panel rounded-3xl p-6 md:p-10 shadow-xl relative overflow-hidden text-center space-y-6 transition-all duration-500">
+            <!-- Top Gradient Accent -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+            
+            <div class="inline-block p-4 bg-emerald-50 rounded-full border border-emerald-100">
+                <i class="fa-solid fa-circle-check text-5xl text-emerald-500"></i>
+            </div>
+
+            <h2 class="text-3xl font-extrabold text-slate-950">המשוב נשלח בהצלחה!</h2>
+            <p class="text-slate-600 max-w-lg mx-auto text-sm md:text-base leading-relaxed">
+                תודה רבה על מילוי המשוב. השאלון שלך הועבר בהצלחה לטופס גוגל ומדדי שביעות הרצון נקלטו בשרת. התרומה שלך מסייעת לנו לשפר את כלי ה-AI עבור קהילת האחיות והאחים בישראל.
+            </p>
+
+            <!-- Diagnostics Metrics Table -->
+            <div class="p-5 bg-slate-50 border border-slate-200/50 rounded-2xl max-w-sm mx-auto space-y-3 shadow-inner">
+                <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 text-xs font-bold">סטטוס משלוח:</span>
+                    <span class="text-emerald-700 font-extrabold text-xs px-2.5 py-0.5 bg-emerald-100 rounded-full border border-emerald-200/50">שודר במלואו</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500 text-xs font-bold">דופק סופי:</span>
+                    <span class="text-teal-600 font-mono font-extrabold">85 BPM</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500 text-xs font-bold">מדד התקדמות SpO₂:</span>
+                    <span class="text-emerald-600 font-mono font-extrabold">100%</span>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button onclick="resetQuiz()" class="px-6 py-3 bg-white hover:bg-slate-50 text-slate-600 font-bold rounded-xl transition border border-slate-200 inline-flex items-center gap-2 text-sm shadow-sm">
+                    <i class="fa-solid fa-redo"></i>
+                    <span>שלח משוב חדש</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Silent Google Form Integration Target -->
+        <!-- Referencing layout & targets from "image_309d5b.png" and "image_309db4.png" -->
+        <form id="hiddenGoogleForm" action="https://docs.google.com/forms/d/e/1FAIpQLSc6ye_T18rllZjwAQtRUni5Av8uEcJVrW4d0lugWpvBOLvVWQ/formResponse" method="POST" target="hidden_iframe" class="hidden">
+            <input type="hidden" id="form_q1" name="entry.1354847855">
+            <input type="hidden" id="form_q2" name="entry.42177787">
+            <input type="hidden" id="form_q3" name="entry.729909560">
+            <input type="hidden" id="form_q4" name="entry.771194989">
+            <input type="hidden" id="form_q5" name="entry.552114596">
+            <input type="hidden" id="form_q6" name="entry.1239429889">
+            <input type="hidden" id="form_q7" name="entry.351607428">
+        </form>
+        <!-- The Target Frame for Silent Submission (Avoids any tab popping up or black flash) -->
+        <iframe name="hidden_iframe" id="hidden_iframe" class="hidden" style="display:none;"></iframe>
+    </main>
+
+    <!-- Footer Area -->
+    <footer class="mt-auto py-5 border-t border-slate-200/60 text-center text-xs text-slate-400">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>© 2026 מערכת VITAL-FEEDBACK. כל הזכויות שמורות לצוותי הרפואה והסיעוד.</span>
+            <span class="flex items-center gap-1.5 text-teal-500 font-semibold">
+                <i class="fa-solid fa-shield-halved"></i> 
+                חיבור מאובטח לשרתי המשוב
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        // --- REALTIME ECG CANVAS HEART PULSE ANIMATION (LIGHT MODE) ---
+        const canvas = document.getElementById('ecgCanvas');
+        const ctx = canvas.getContext('2d');
+        let points = [];
+        let animationFrameId;
+        let heartBeatRate = 65; // Dynamic BPM based on steps
+        let pulseTimer = 0;
+
+        // Automatically scale canvas context to its container size
+        function resizeCanvas() {
+            if (canvas && canvas.parentElement) {
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = canvas.parentElement.clientHeight;
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Draw the light clinical ECG oscilloscope wave
+        function drawECG() {
+            // Draw clean clear overlay
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.25)'; // smooth slate overlay
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw clean subtle clinical grid lines
+            ctx.strokeStyle = 'rgba(14, 165, 233, 0.05)';
+            ctx.lineWidth = 1;
+            const gridSize = 12;
+            for(let x=0; x<canvas.width; x+=gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for(let y=0; y<canvas.height; y+=gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // Pulse wave calculation
+            ctx.beginPath();
+            ctx.strokeStyle = '#0d9488'; // Clean clinical teal trace line
+            ctx.lineWidth = 2;
+
+            const midY = canvas.height / 2;
+            const step = 2.2; // wave travel speed
+            
+            // Pulse calculations matching BPM rate
+            const beatInterval = Math.max(25, 120 - (heartBeatRate - 60) * 1.5);
+            pulseTimer++;
+
+            let yOffset = 0;
+            const modVal = pulseTimer % Math.floor(beatInterval);
+            
+            // Build anatomical standard ECG waveform offsets (P-Q-R-S-T sequence)
+            if (modVal > 0 && modVal < 18) {
+                const t = modVal;
+                if (t < 3) {
+                    yOffset = -2; // P wave
+                } else if (t >= 3 && t < 6) {
+                    yOffset = 1.5; // Q wave
+                } else if (t >= 6 && t < 10) {
+                    yOffset = -18; // R wave (Peak Heartbeat Spike)
+                } else if (t >= 10 && t < 13) {
+                    yOffset = 10; // S wave
+                } else if (t >= 13 && t < 18) {
+                    yOffset = -3; // T wave
+                }
+            }
+
+            points.push({ x: canvas.width, y: midY + yOffset });
+            
+            // Shift points leftwards simulating a scanning screen monitor
+            for (let i = 0; i < points.length; i++) {
+                points[i].x -= step;
+            }
+            
+            // Remove points that moved out of bounds
+            while (points.length > 0 && points[0].x < 0) {
+                points.shift();
+            }
+
+            // Draw line across all trace coordinates
+            if (points.length > 0) {
+                ctx.moveTo(points[0].x, points[0].y);
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(points[i].x, points[i].y);
+                }
+                ctx.stroke();
+            }
+
+            animationFrameId = requestAnimationFrame(drawECG);
+        }
+        
+        // Load the EKG sweep loop immediately on page load
+        window.onload = function() {
+            resizeCanvas();
+            drawECG();
+        }
+
+        // --- STREAMING_CHUNK: Questionnaire Data and State... ---
+        // Loaded from image_309d5b.png and image_309db4.png questions mapping
+        const questionsList = [
+            {
+                id: "q1",
+                type: "scale",
+                title: "עד כמה התכנים והכלים שהוצגו בוובינר רלוונטיים לדעתך לעבודה היומיומית של אחים ואחיות בשטח?",
+                hint: "בחרו מספר מתוך הסולם (1 = לא רלוונטי, 5 = רלוונטי ביותר)",
+                entry: "entry.1354847855"
+            },
+            {
+                id: "q2",
+                type: "scale",
+                title: "פוטנציאל יעילות: אני מאמין/ה ששילוב הכלים הללו בעבודה שלי ישפר את מקצועיות הטיפול ואפקטיביות ההדרכה למטופל ויכול לחסוך לי זמן.",
+                hint: "בחרו מידת הסכמה (1 = מתנגד/ת בתוקף, 5 = מסכים/ה לחלוטין)",
+                entry: "entry.42177787"
+            },
+            {
+                id: "q3",
+                type: "scale",
+                title: "בעקבות הוובינר, אני מרגיש/ה צורך להתחיל לנסות להשתמש בכלי בינה מלאכותית?",
+                hint: "בחרו מידת הסכמה (1 = כלל לא, 5 = בהחלט)",
+                entry: "entry.729909560"
+            },
+            {
+                id: "q4",
+                type: "scale",
+                title: "שביעות רצון כללית: באופן כללי, אני מרוצה מאיכות הוובינר, מהעברת החומר ומהמבנה שלו.",
+                hint: "בחרו רמת שביעות רצון כללית (1 = נמוכה מאוד, 5 = גבוהה מאוד)",
+                entry: "entry.771194989"
+            },
+            {
+                id: "q5",
+                type: "options",
+                title: "האם תהיה/י מעוניין/ת להשתתף בוובינר נוסף?",
+                hint: "בחרו את התשובה המתאימה ביותר לתחושתכם",
+                options: [
+                    "לא מעוניין/ת בוובינר נוסף.",
+                    "מעוניין/ת, אך מעדיף/ה קודם לתרגל לבד את הכלים.",
+                    "מעוניין/ת מאוד בוובינר המשך"
+                ],
+                entry: "entry.552114596"
+            },
+            {
+                id: "q6",
+                type: "text",
+                title: "האם יש כלי ספציפי מבין אלו שהוצגו היום או כלי אחר, שהיית רוצה להעמיק בו יותר?",
+                hint: "רשמו את שם הכלי או תחום העניין שתרצו להרחיב עליו (ניתן להשאיר ריק)",
+                entry: "entry.1239429889"
+            },
+            {
+                id: "q7",
+                type: "text",
+                title: "הערות נוספות או הצעות",
+                hint: "נשמח לכל משוב, הארה או הצעה לשדרוג התהליכים והתכנים (ניתן להשאיר ריק)",
+                entry: "entry.351607428"
+            }
+        ];
+
+        // System state variables
+        let currentStep = 0;
+        let answers = {};
+
+        // Initiate the feedback questionnaire wizard
+        function startWizard() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('quizWizard').classList.remove('hidden');
+            renderStep();
+            updateHeaderMonitor();
+        }
+
+        // --- STREAMING_CHUNK: Survey Wizard Interactivity... ---
+        // Dynamically build and render active step screen content
+        function renderStep() {
+            const question = questionsList[currentStep];
+            
+            // Progress tracker labels
+            document.getElementById('questionStepIndicator').innerText = `שאלה ${currentStep + 1} מתוך ${questionsList.length}`;
+            document.getElementById('currentQuestionTitle').innerText = question.title;
+            document.getElementById('currentQuestionHint').innerText = question.hint;
+
+            // Manage navigation button visibilities
+            document.getElementById('prevBtn').disabled = (currentStep === 0);
+            
+            const area = document.getElementById('inputInterfaceArea');
+            area.innerHTML = ""; // Clear active interface viewport
+            
+            // Render 1-5 rating visual items
+            if (question.type === "scale") {
+                const gridDiv = document.createElement('div');
+                gridDiv.className = "flex flex-wrap justify-center gap-3 md:gap-5 w-full max-w-lg";
+                
+                for (let i = 1; i <= 5; i++) {
+                    const isSelected = (answers[question.id] === i);
+                    
+                    const ratingBtn = document.createElement('button');
+                    ratingBtn.type = "button";
+                    ratingBtn.onclick = () => selectRating(question.id, i);
+                    ratingBtn.className = `rating-btn w-14 h-14 md:w-16 md:h-16 rounded-2xl flex flex-col items-center justify-center border-2 font-bold text-lg transition-all duration-200 shadow-sm ${
+                        isSelected 
+                        ? 'bg-gradient-to-br from-teal-500 to-cyan-500 border-teal-600 text-white glow-teal scale-105 font-extrabold' 
+                        : 'bg-white border-slate-200 hover:border-teal-400 hover:bg-teal-50/30 text-slate-700'
+                    }`;
+                    
+                    ratingBtn.innerHTML = `
+                        <i class="fa-solid fa-heart-pulse text-xs mb-1 ${isSelected ? 'text-white' : 'text-slate-300'}"></i>
+                        <span>${i}</span>
+                    `;
+                    gridDiv.appendChild(ratingBtn);
+                }
+                area.appendChild(gridDiv);
+                
+            } else if (question.type === "options") {
+                // Render custom choices (Capsule block styles)
+                const listDiv = document.createElement('div');
+                listDiv.className = "flex flex-col gap-3 w-full max-w-xl text-right";
+                
+                question.options.forEach((optText) => {
+                    const isSelected = (answers[question.id] === optText);
+                    
+                    const optionBtn = document.createElement('button');
+                    optionBtn.type = "button";
+                    optionBtn.onclick = () => selectOption(question.id, optText);
+                    optionBtn.className = `w-full p-4 rounded-xl border text-right transition-all duration-200 flex items-center justify-between text-sm md:text-base ${
+                        isSelected 
+                        ? 'bg-gradient-to-r from-teal-50 to-emerald-50 border-teal-500 glow-teal font-bold text-teal-900' 
+                        : 'bg-white border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-slate-50'
+                    }`;
+                    
+                    optionBtn.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? 'border-teal-600 bg-teal-600' : 'border-slate-300 bg-white'}">
+                                ${isSelected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+                            </span>
+                            <span>${optText}</span>
+                        </div>
+                    `;
+                    listDiv.appendChild(optionBtn);
+                });
+                area.appendChild(listDiv);
+                
+            } else if (question.type === "text") {
+                // Text responses
+                const textarea = document.createElement('textarea');
+                textarea.className = "w-full max-w-xl h-28 p-4 bg-white border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 text-slate-800 rounded-2xl outline-none resize-none transition-all placeholder:text-slate-400 text-sm md:text-base shadow-sm";
+                textarea.placeholder = "רשמו כאן את תשובתכם...";
+                textarea.value = answers[question.id] || "";
+                textarea.oninput = (e) => {
+                    answers[question.id] = e.target.value;
+                    validateCurrentStep();
+                };
+                area.appendChild(textarea);
+            }
+
+            // Adjust next button text (Submit on final step)
+            const isLast = (currentStep === questionsList.length - 1);
+            document.getElementById('nextBtnText').innerText = isLast ? "שדר מדדים לשרת" : "המשך";
+            
+            validateCurrentStep();
+        }
+
+        // Handle validation block state
+        function validateCurrentStep() {
+            const question = questionsList[currentStep];
+            const answer = answers[question.id];
+            const nextBtn = document.getElementById('nextBtn');
+            
+            if (question.type !== "text" && !answer) {
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.disabled = false;
+            }
+        }
+
+        // Action handles on option select
+        function selectRating(qId, val) {
+            answers[qId] = val;
+            renderStep();
+            updateHeaderMonitor();
+        }
+
+        function selectOption(qId, val) {
+            answers[qId] = val;
+            renderStep();
+            updateHeaderMonitor();
+        }
+
+        // Navigation forward step trigger
+        function nextQuestion() {
+            if (currentStep < questionsList.length - 1) {
+                currentStep++;
+                renderStep();
+                updateHeaderMonitor();
+            } else {
+                submitFinalResults();
+            }
+        }
+
+        // Navigation backward step trigger
+        function prevQuestion() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderStep();
+                updateHeaderMonitor();
+            }
+        }
+
+        // Modify clinical metrics indicators on header dynamically
+        function updateHeaderMonitor() {
+            const answeredCount = Object.keys(answers).filter(k => {
+                const question = questionsList.find(q => q.id === k);
+                return question && (question.type !== "text" ? answers[k] !== undefined : true);
+            }).length;
+
+            const progressPercent = Math.round((answeredCount / questionsList.length) * 100);
+            
+            // Calculate oxygen indicator levels (SPO2)
+            const calculatedSPO2 = 90 + Math.round((progressPercent / 100) * 10);
+            document.getElementById('spo2Value').innerText = `${Math.min(100, calculatedSPO2)}%`;
+            
+            // Heart beats change dynamically to reflect step progression
+            heartBeatRate = 65 + Math.round((progressPercent / 100) * 20);
+            document.getElementById('bpmValue').innerText = heartBeatRate;
+
+            // Glow bar indicator
+            document.getElementById('visualProgressBar').style.width = `${progressPercent}%`;
+        }
+
+        // Quietly submit entries directly to Google Forms integration target
+        function submitFinalResults() {
+            questionsList.forEach(q => {
+                const formInput = document.getElementById(`form_${q.id}`);
+                if (formInput) {
+                    formInput.value = answers[q.id] || "";
+                }
+            });
+
+            // Submit values using standard silent POST request
+            document.getElementById('hiddenGoogleForm').submit();
+
+            // Transition interfaces smoothly
+            document.getElementById('quizWizard').classList.add('hidden');
+            document.getElementById('successScreen').classList.remove('hidden');
+            
+            document.getElementById('spo2Value').innerText = "100%";
+            document.getElementById('bpmValue').innerText = "85";
+            heartBeatRate = 85;
+        }
+
+        // Reset wizard structure clean
+        function resetQuiz() {
+            currentStep = 0;
+            answers = {};
+            document.getElementById('successScreen').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            updateHeaderMonitor();
+        }
+    </script>
+</body>
+</html>
